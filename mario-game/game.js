@@ -381,125 +381,32 @@ class Coin {
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.width = 16;
-        this.height = 20;
+        this.width = 24;
+        this.height = 24;
         this.velY = -8;
-        this.originalY = y;
-        this.active = true;
+        this.collected = false;
+        this.animFrame = 0;
     }
 
     update() {
-        if (!this.active) return;
-        
-        this.velY += GRAVITY;
+        this.velY += 0.4;
         this.y += this.velY;
-        
-        if (this.y >= this.originalY) {
-            this.active = false;
-        }
+        this.animFrame++;
     }
 
     draw() {
-        if (!this.active) return;
-        
-        const x = this.x - camera.x + 8;
-        const y = this.y + 6;
-        
-        ctx.fillStyle = '#FFD700';
-        ctx.beginPath();
-        ctx.ellipse(x, y, 8, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        
-        ctx.fillStyle = '#FFA500';
-        ctx.beginPath();
-        ctx.ellipse(x, y, 5, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-    }
-}
-
-class Mushroom {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.width = 28;
-        this.height = 28;
-        this.velX = MOVE_SPEED;
-        this.velY = 0;
-        this.active = true;
-    }
-
-    update() {
-        if (!this.active) return;
-        
-        this.velY += GRAVITY;
-        if (this.velY > 15) this.velY = 15;
-        
-        this.x += this.velX;
-        this.y += this.velY;
-        
-        this.handleCollisions();
-    }
-
-    handleCollisions() {
-        const bottom = Math.floor((this.y + this.height) / TILE_SIZE);
-        const left = Math.floor(this.x / TILE_SIZE);
-        const right = Math.floor((this.x + this.width - 1) / TILE_SIZE);
-        const top = Math.floor(this.y / TILE_SIZE);
-        
-        for (let x = left; x <= right; x++) {
-            if (bottom >= 0 && bottom < level.length && x >= 0 && x < level[0].length) {
-                const tile = tilesMap[level[bottom][x]];
-                if (tile && tile.solid) {
-                    this.y = bottom * TILE_SIZE - this.height;
-                    this.velY = 0;
-                }
-            }
-        }
-        
-        for (let y = top; y <= bottom; y++) {
-            if (y >= 0 && y < level.length) {
-                const leftTile = tilesMap[level[y][left]];
-                const rightTile = tilesMap[level[y][right]];
-                
-                if (leftTile && leftTile.solid) {
-                    this.x = (left + 1) * TILE_SIZE;
-                    this.velX = -this.velX;
-                }
-                if (rightTile && rightTile.solid) {
-                    this.x = right * TILE_SIZE - this.width;
-                    this.velX = -this.velX;
-                }
-            }
-        }
-    }
-
-    draw() {
-        if (!this.active) return;
-        
-        const x = this.x - camera.x;
+        const x = this.x - camera.x + 4;
         const y = this.y;
         
         if (x < -this.width || x > canvas.width) return;
         
-        ctx.fillStyle = '#FF0000';
+        ctx.fillStyle = '#FFD700';
         ctx.beginPath();
-        ctx.ellipse(x + 14, y + 8, 14, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 12, y + 12, 10, 12, 0, 0, Math.PI * 2);
         ctx.fill();
         
-        ctx.fillStyle = '#FFF';
-        ctx.beginPath();
-        ctx.arc(x + 8, y + 6, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(x + 20, y + 8, 4, 0, Math.PI * 2);
-        ctx.fill();
-        
-        ctx.fillStyle = '#FFE0C0';
-        ctx.fillRect(x + 8, y + 12, 12, 16);
-        
-        ctx.fillStyle = '#8B4513';
-        ctx.fillRect(x + 10, y + 16, 8, 4);
-        ctx.fillRect(x + 10, y + 22, 8, 4);
+        ctx.fillStyle = '#FFA500';
+        ctx.fillRect(x + 6, y + 6, 12, 12);
     }
 }
 
@@ -507,7 +414,7 @@ class Flag {
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.width = 8;
+        this.width = 40;
         this.height = 320;
         this.flagY = y;
         this.flagMoving = false;
@@ -556,21 +463,21 @@ const tilesMap = {
 
 const level = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,6,6,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,6,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
 ];
 
@@ -583,13 +490,19 @@ function initGame() {
     player = new Player(64, 400);
     
     enemies = [];
-    enemies.push(new Enemy(400, 448));
-    enemies.push(new Enemy(700, 448));
+    enemies.push(new Enemy(300, 448));
+    enemies.push(new Enemy(450, 448));
+    enemies.push(new Enemy(600, 448));
+    enemies.push(new Enemy(800, 448));
     enemies.push(new Enemy(1000, 448));
-    enemies.push(new Enemy(1300, 448));
+    enemies.push(new Enemy(1200, 448));
+    enemies.push(new Enemy(1400, 448));
     enemies.push(new Enemy(1600, 448));
+    enemies.push(new Enemy(1800, 448));
     enemies.push(new Enemy(2000, 448));
-    enemies.push(new Enemy(2300, 448));
+    enemies.push(new Enemy(2200, 448));
+    enemies.push(new Enemy(2400, 448));
+    enemies.push(new Enemy(2600, 448));
     
     collectibles = [];
     
@@ -624,139 +537,17 @@ function updateUI() {
     timeElement.textContent = gameTime;
 }
 
-function checkCollisions() {
-    for (const enemy of enemies) {
-        if (enemy.dead) continue;
-        
-        if (player.x < enemy.x + enemy.width &&
-            player.x + player.width > enemy.x &&
-            player.y < enemy.y + enemy.height &&
-            player.y + player.height > enemy.y) {
-            
-            if (player.velY > 0 && player.y + player.height - player.velY < enemy.y + enemy.height / 2) {
-                enemy.die();
-                player.velY = JUMP_FORCE / 2;
-            } else {
-                player.die();
-            }
-        }
-    }
-    
-    for (const item of collectibles) {
-        if (!item.active) continue;
-        
-        if (item instanceof Mushroom) {
-            if (player.x < item.x + item.width &&
-                player.x + player.width > item.x &&
-                player.y < item.y + item.height &&
-                player.y + player.height > item.y) {
-                
-                item.active = false;
-                player.big = true;
-                player.height = 48;
-                addScore(1000);
-            }
-        }
-    }
-    
-    if (player.x < flag.x + flag.width &&
-        player.x + player.width > flag.x &&
-        !flag.flagMoving) {
-        
-        flag.flagMoving = true;
-        setTimeout(() => {
-            winGame();
-        }, 2000);
-    }
-}
-
-function drawBackground() {
-    ctx.fillStyle = '#5C94FC';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    for (let y = 0; y < level.length; y++) {
-        for (let x = 0; x < level[y].length; x++) {
-            const tileType = level[y][x];
-            const tile = tilesMap[tileType];
-            
-            if (!tile) continue;
-            
-            const drawX = x * TILE_SIZE - camera.x;
-            const drawY = y * TILE_SIZE;
-            
-            if (drawX < -TILE_SIZE || drawX > canvas.width) continue;
-            
-            if (tile.type === 'ground') {
-                ctx.fillStyle = '#8B4513';
-                ctx.fillRect(drawX, drawY, TILE_SIZE, TILE_SIZE);
-                ctx.fillStyle = '#9B5523';
-                ctx.fillRect(drawX + 2, drawY + 2, TILE_SIZE - 4, 4);
-            } else if (tile.type === 'brick') {
-                ctx.fillStyle = '#FFB852';
-                ctx.fillRect(drawX, drawY, TILE_SIZE, TILE_SIZE);
-                ctx.strokeStyle = '#000';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(drawX + 1, drawY + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-                ctx.beginPath();
-                ctx.moveTo(drawX + TILE_SIZE / 2, drawY);
-                ctx.lineTo(drawX + TILE_SIZE / 2, drawY + TILE_SIZE);
-                ctx.moveTo(drawX, drawY + TILE_SIZE / 2);
-                ctx.lineTo(drawX + TILE_SIZE, drawY + TILE_SIZE / 2);
-                ctx.stroke();
-            } else if (tile.type === 'question') {
-                ctx.fillStyle = '#FFD800';
-                ctx.fillRect(drawX, drawY, TILE_SIZE, TILE_SIZE);
-                ctx.strokeStyle = '#8B4513';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(drawX + 1, drawY + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-                ctx.fillStyle = '#8B4513';
-                ctx.font = 'bold 20px Arial';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('?', drawX + TILE_SIZE / 2, drawY + TILE_SIZE / 2);
-            } else if (tile.type === 'pipe-top') {
-                ctx.fillStyle = '#00AA00';
-                ctx.fillRect(drawX - 4, drawY, TILE_SIZE + 8, TILE_SIZE);
-                ctx.fillStyle = '#00CC00';
-                ctx.fillRect(drawX - 2, drawY + 2, 8, TILE_SIZE - 4);
-                ctx.fillRect(drawX + TILE_SIZE - 6, drawY + 2, 8, TILE_SIZE - 4);
-            } else if (tile.type === 'pipe-body') {
-                ctx.fillStyle = '#00AA00';
-                ctx.fillRect(drawX - 4, drawY, TILE_SIZE + 8, TILE_SIZE);
-                ctx.fillStyle = '#00CC00';
-                ctx.fillRect(drawX - 2, drawY, 8, TILE_SIZE);
-                ctx.fillRect(drawX + TILE_SIZE - 6, drawY, 8, TILE_SIZE);
-            } else if (tile.type === 'cloud') {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath();
-                ctx.arc(drawX + 8, drawY + 20, 12, 0, Math.PI * 2);
-                ctx.arc(drawX + 20, drawY + 16, 16, 0, Math.PI * 2);
-                ctx.arc(drawX + 32, drawY + 20, 12, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (tile.type === 'bush') {
-                ctx.fillStyle = '#00AA00';
-                ctx.beginPath();
-                ctx.arc(drawX + 8, drawY + 24, 12, 0, Math.PI * 2);
-                ctx.arc(drawX + 20, drawY + 20, 16, 0, Math.PI * 2);
-                ctx.arc(drawX + 32, drawY + 24, 12, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-    }
-}
-
 function update(deltaTime) {
     if (gameState !== GameState.PLAYING) return;
     
     timeAccumulator += deltaTime;
     if (timeAccumulator >= 1000) {
         gameTime--;
-        timeAccumulator -= 1000;
-        updateUI();
-        
+        timeAccumulator = 0;
         if (gameTime <= 0) {
             gameOver();
         }
+        updateUI();
     }
     
     player.update();
@@ -765,33 +556,161 @@ function update(deltaTime) {
         enemy.update();
     }
     
-    for (const item of collectibles) {
-        item.update();
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+        collectibles[i].update();
+        if (collectibles[i].y > canvas.height) {
+            collectibles.splice(i, 1);
+        }
     }
     
-    flag.update();
+    checkEnemyCollisions();
     
-    checkCollisions();
+    checkFlagCollision();
+}
+
+function checkEnemyCollisions() {
+    for (const enemy of enemies) {
+        if (enemy.dead) continue;
+        
+        if (player.x < enemy.x + enemy.width &&
+            player.x + player.width > enemy.x &&
+            player.y < enemy.y + enemy.height &&
+            player.y + player.height > enemy.y) {
+            
+            if (player.velY > 0 && player.y + player.height - 10 < enemy.y + enemy.height / 2) {
+                enemy.die();
+                player.velY = -8;
+            } else {
+                player.die();
+            }
+        }
+    }
+}
+
+function checkFlagCollision() {
+    if (player.x + player.width > flag.x &&
+        player.x < flag.x + flag.width &&
+        player.y + player.height > flag.y) {
+        
+        if (!flag.flagMoving) {
+            flag.flagMoving = true;
+            addScore(1000);
+            playWinSound();
+            setTimeout(() => {
+                winGame();
+            }, 3000);
+        }
+    }
 }
 
 function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#5C94FC';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    drawBackground();
+    drawLevel();
     
-    if (gameState !== GameState.PLAYING) return;
-    
-    for (const item of collectibles) {
-        item.draw();
+    for (const collectible of collectibles) {
+        collectible.draw();
     }
     
-    if (flag) flag.draw();
+    flag.draw();
     
     for (const enemy of enemies) {
         enemy.draw();
     }
     
-    if (player) player.draw();
+    player.draw();
+}
+
+function drawLevel() {
+    const startX = Math.floor(camera.x / TILE_SIZE);
+    const endX = Math.ceil((camera.x + canvas.width) / TILE_SIZE);
+    
+    for (let y = 0; y < level.length; y++) {
+        for (let x = startX; x <= endX; x++) {
+            if (x >= 0 && x < level[0].length) {
+                const tile = tilesMap[level[y][x]];
+                if (tile) {
+                    drawTile(tile, x, y);
+                }
+            }
+        }
+    }
+}
+
+function drawTile(tile, gridX, gridY) {
+    const x = gridX * TILE_SIZE - camera.x;
+    const y = gridY * TILE_SIZE;
+    
+    if (x < -TILE_SIZE || x > canvas.width) return;
+    
+    switch (tile.type) {
+        case 'ground':
+            ctx.fillStyle = tile.color;
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.strokeStyle = '#5D4037';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+            break;
+            
+        case 'brick':
+            ctx.fillStyle = tile.color;
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y + TILE_SIZE / 2);
+            ctx.lineTo(x + TILE_SIZE, y + TILE_SIZE / 2);
+            ctx.moveTo(x + TILE_SIZE / 2, y);
+            ctx.lineTo(x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+            ctx.moveTo(x + TILE_SIZE / 4, y + TILE_SIZE / 2);
+            ctx.lineTo(x + TILE_SIZE / 4, y + TILE_SIZE);
+            ctx.moveTo(x + TILE_SIZE * 3 / 4, y + TILE_SIZE / 2);
+            ctx.lineTo(x + TILE_SIZE * 3 / 4, y + TILE_SIZE);
+            ctx.stroke();
+            break;
+            
+        case 'question':
+            ctx.fillStyle = tile.color;
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.strokeStyle = '#FF8C00';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.fillStyle = '#FFF';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+            break;
+            
+        case 'pipe-top':
+            ctx.fillStyle = tile.color;
+            ctx.fillRect(x - 4, y, TILE_SIZE + 8, TILE_SIZE / 2);
+            ctx.fillRect(x, y + TILE_SIZE / 2, TILE_SIZE, TILE_SIZE / 2);
+            ctx.fillStyle = '#00CC00';
+            ctx.fillRect(x - 2, y + 2, TILE_SIZE + 4, TILE_SIZE / 2 - 4);
+            ctx.fillRect(x + 2, y + TILE_SIZE / 2 + 2, TILE_SIZE - 4, TILE_SIZE / 2 - 4);
+            break;
+            
+        case 'pipe-body':
+            ctx.fillStyle = tile.color;
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            ctx.fillStyle = '#00CC00';
+            ctx.fillRect(x + 2, y, TILE_SIZE - 4, TILE_SIZE);
+            ctx.fillStyle = '#008800';
+            ctx.fillRect(x + 6, y, 2, TILE_SIZE);
+            ctx.fillRect(x + TILE_SIZE - 8, y, 2, TILE_SIZE);
+            break;
+            
+        case 'cloud':
+            ctx.fillStyle = tile.color;
+            ctx.beginPath();
+            ctx.arc(x + 8, y + 20, 12, 0, Math.PI * 2);
+            ctx.arc(x + 16, y + 16, 16, 0, Math.PI * 2);
+            ctx.arc(x + 24, y + 20, 12, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+    }
 }
 
 function gameLoop(timestamp) {
