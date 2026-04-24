@@ -609,17 +609,23 @@ function draw() {
     
     drawLevel();
     
+    if (gameState !== GameState.PLAYING) return;
+    
     for (const collectible of collectibles) {
         collectible.draw();
     }
     
-    flag.draw();
+    if (flag) {
+        flag.draw();
+    }
     
     for (const enemy of enemies) {
         enemy.draw();
     }
     
-    player.draw();
+    if (player) {
+        player.draw();
+    }
 }
 
 function drawLevel() {
