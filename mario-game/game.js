@@ -34,6 +34,72 @@ let camera = { x: 0, y: 0 };
 
 const keys = {};
 
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playSound(frequency, duration, type = 'square', volume = 0.3) {
+    if (!audioCtx) return;
+    
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+    
+    gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    oscillator.start(audioCtx.currentTime);
+    oscillator.stop(audioCtx.currentTime + duration);
+}
+
+function playJumpSound() {
+    playSound(600, 0.1, 'square', 0.2);
+    setTimeout(() => playSound(800, 0.1, 'square', 0.2), 50);
+}
+
+function playCoinSound() {
+    playSound(988, 0.1, 'square', 0.2);
+    setTimeout(() => playSound(1318, 0.15, 'square', 0.2), 50);
+}
+
+function playStompSound() {
+    playSound(200, 0.1, 'square', 0.3);
+    setTimeout(() => playSound(100, 0.15, 'square', 0.3), 50);
+}
+
+function playPowerUpSound() {
+    playSound(400, 0.1, 'square', 0.2);
+    setTimeout(() => playSound(500, 0.1, 'square', 0.2), 50);
+    setTimeout(() => playSound(600, 0.1, 'square', 0.2), 100);
+    setTimeout(() => playSound(800, 0.15, 'square', 0.2), 150);
+}
+
+function playGameOverSound() {
+    playSound(400, 0.2, 'square', 0.3);
+    setTimeout(() => playSound(300, 0.2, 'square', 0.3), 200);
+    setTimeout(() => playSound(200, 0.3, 'square', 0.3), 400);
+}
+
+function playWinSound() {
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((freq, i) => {
+        setTimeout(() => playSound(freq, 0.2, 'square', 0.2), i * 150);
+    });
+}
+
+function playBumpSound() {
+    playSound(150, 0.1, 'square', 0.2);
+}
+
 class Player {
     constructor(x, y) {
         this.x = x;
@@ -65,6 +131,7 @@ class Player {
         if ((keys['ArrowUp'] || keys['KeyW'] || keys['Space']) && this.onGround) {
             this.velY = JUMP_FORCE;
             this.onGround = false;
+            playJumpSound();
         }
 
         this.velY += GRAVITY;
@@ -153,6 +220,9 @@ class Player {
             createCoin(tile.x, tile.y);
             addScore(100);
             addCoin();
+            playCoinSound();
+        } else if (tile.type === 'brick') {
+            playBumpSound();
         }
     }
 
@@ -274,6 +344,7 @@ class Enemy {
     die() {
         this.dead = true;
         addScore(200);
+        playStompSound();
     }
 
     draw() {
@@ -737,18 +808,21 @@ function gameOver() {
     gameState = GameState.GAMEOVER;
     finalScoreElement.textContent = score;
     gameOverScreen.classList.remove('hidden');
+    playGameOverSound();
 }
 
 function winGame() {
     gameState = GameState.WIN;
     winScoreElement.textContent = score;
     winScreen.classList.remove('hidden');
+    playWinSound();
 }
 
 function startGame() {
     startScreen.classList.add('hidden');
     gameOverScreen.classList.add('hidden');
     winScreen.classList.add('hidden');
+    initAudio();
     initGame();
     gameState = GameState.PLAYING;
 }
