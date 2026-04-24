@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超级马里奥 - HTML5游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="score">分数: <span id="score">0</span></div>
+            <div class="coins">金币: <span id="coins">0</span></div>
+            <div class="time">时间: <span id="time">400</span></div>
+        </div>
+        <canvas id="gameCanvas" width="640" height="384"></canvas>
+        <div class="game-controls">
+            <div class="key-info">
+                <span>← → 移动</span>
+                <span>空格/↑ 跳跃</span>
+                <span>Shift 奔跑</span>
+            </div>
+        </div>
+        <div id="startScreen" class="game-overlay">
+            <h1>超级马里奥</h1>
+            <p>按任意键开始游戏</p>
+        </div>
+        <div id="gameOverScreen" class="game-overlay hidden">
+            <h1>游戏结束</h1>
+            <p>最终分数: <span id="finalScore">0</span></p>
+            <p>按任意键重新开始</p>
+        </div>
+        <div id="winScreen" class="game-overlay hidden">
+            <h1>恭喜通关!</h1>
+            <p>最终分数: <span id="winScore">0</span></p>
+            <p>按任意键重新开始</p>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
