@@ -11,31 +11,29 @@
 
 html {
     width: 100%;
-    min-height: 600px;
+    min-height: 700px;
     background-color: #000;
     overflow: auto;
 }
 
 body {
     width: 100%;
-    min-height: 600px;
+    min-height: 700px;
     background-color: #000;
     font-family: 'Courier New', monospace;
     padding: 10px;
     margin: 0;
     overflow: visible;
-    position: relative;
 }
 
 .game-container {
     position: relative;
     width: 808px;
-    height: 568px;
+    height: 664px;
     background-color: #5C94FC;
     border: 4px solid #000;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
     margin: 0 auto;
-    display: block;
 }
 
 .game-header {
@@ -48,7 +46,6 @@ body {
     font-size: 18px;
     font-weight: bold;
     height: 40px;
-    line-height: 20px;
 }
 
 .game-header > div {
@@ -60,8 +57,7 @@ body {
     display: block;
     background-color: #5C94FC;
     width: 800px;
-    height: 480px;
-    border: none;
+    height: 576px;
 }
 
 .game-controls {
@@ -71,7 +67,6 @@ body {
     text-align: center;
     font-size: 14px;
     height: 40px;
-    line-height: 20px;
 }
 
 .key-info {
@@ -85,7 +80,7 @@ body {
     top: 40px;
     left: 0;
     width: 800px;
-    height: 480px;
+    height: 576px;
     background-color: rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
@@ -112,9 +107,9 @@ body {
     display: none !important;
 }
 
-@media (max-width: 850px), (max-height: 600px) {
+@media (max-width: 850px), (max-height: 720px) {
     html, body {
-        min-height: 580px;
+        min-height: 700px;
     }
     
     body {
