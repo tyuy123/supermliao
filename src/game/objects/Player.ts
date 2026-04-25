@@ -45,7 +45,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
   private growAnimationTime: number = 0
   private growAnimationDuration: number = 500
   private originalHeight: number = 0
-  private targetHeight: number = 0
   private originalY: number = 0
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
@@ -88,10 +87,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
       const progress = Math.min(this.growAnimationTime / this.growAnimationDuration, 1)
       
       const easeProgress = this.easeInOutCubic(progress)
-      const newHeight = this.originalHeight + (this.targetHeight - this.originalHeight) * easeProgress
-      const heightDelta = newHeight - this.originalHeight
+      const scaleY = 1 + easeProgress
       
-      this.setDisplaySize(this.displayWidth, newHeight)
+      this.setScale(1, scaleY)
+      
+      const body = this.body as Phaser.Physics.Arcade.Body
+      body.setSize(body.width, this.displayHeight)
+      
+      const currentHeight = this.displayHeight
+      const heightDelta = currentHeight - this.originalHeight
       this.y = this.originalY - heightDelta
       
       if (progress >= 1) {
@@ -248,7 +252,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
       this.isGrowing = true
       this.growAnimationTime = 0
       this.originalHeight = this.displayHeight
-      this.targetHeight = this.originalHeight * 1.5
       this.originalY = this.y
     }
   }
@@ -283,8 +286,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
       this.canShoot = false
       this.invincible = true
       this.invincibleTime = 2000
-      this.setDisplaySize(this.width, this.height / 1.5)
-      this.y += 16
+      
+      const currentHeight = this.displayHeight
+      this.setScale(1, 1)
+      const body = this.body as Phaser.Physics.Arcade.Body
+      body.setSize(body.width, this.displayHeight)
+      
+      const heightDelta = currentHeight - this.displayHeight
+      this.y += heightDelta
     } else {
       const event = new CustomEvent('gameOver', {})
       window.dispatchEvent(event)

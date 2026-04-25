@@ -13,7 +13,7 @@ export class Coin extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this)
     this.setCollideWorldBounds(false)
     this.setGravityY(GRAVITY * 60)
-    this.setVelocityY(-320)
+    this.setVelocityY(-100)
   }
 
   update(_time: number, _delta: number) {
