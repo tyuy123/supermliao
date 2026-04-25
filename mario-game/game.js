@@ -227,36 +227,47 @@ class Player {
 
     hitBlock(tile) {
         if (tile.type === 'question') {
-            level[tile.gridY][tile.gridX] = 0;
-            
-            const rand = Math.random();
-            if (rand < 0.6) {
-                createCoin(tile.x + 4, tile.y - TILE_SIZE);
-                addScore(100);
-                addCoin();
-                playCoinSound();
-            } else if (rand < 0.8) {
-                createMushroom(tile.x, tile.y - TILE_SIZE);
-                addScore(1000);
-                playPowerUpSound();
-            } else {
-                if (this.big) {
-                    createFlower(tile.x, tile.y - TILE_SIZE);
-                    addScore(1000);
-                    playPowerUpSound();
-                } else {
-                    createMushroom(tile.x, tile.y - TILE_SIZE);
-                    addScore(1000);
-                    playPowerUpSound();
-                }
-            }
+            this.activateQuestionBlock(tile.gridX, tile.gridY);
         } else if (tile.type === 'brick') {
+            const questionGridY = tile.gridY - 1;
+            if (questionGridY >= 0 && level[questionGridY][tile.gridX] === 3) {
+                this.activateQuestionBlock(tile.gridX, questionGridY);
+            }
+            
             if (this.big) {
                 level[tile.gridY][tile.gridX] = 0;
                 addScore(50);
                 playBumpSound();
             } else {
                 playBumpSound();
+            }
+        }
+    }
+
+    activateQuestionBlock(gridX, gridY) {
+        level[gridY][gridX] = 0;
+        const tileX = gridX * TILE_SIZE;
+        const tileY = gridY * TILE_SIZE;
+        
+        const rand = Math.random();
+        if (rand < 0.6) {
+            createCoin(tileX + 4, tileY - TILE_SIZE);
+            addScore(100);
+            addCoin();
+            playCoinSound();
+        } else if (rand < 0.8) {
+            createMushroom(tileX, tileY - TILE_SIZE);
+            addScore(1000);
+            playPowerUpSound();
+        } else {
+            if (this.big) {
+                createFlower(tileX, tileY - TILE_SIZE);
+                addScore(1000);
+                playPowerUpSound();
+            } else {
+                createMushroom(tileX, tileY - TILE_SIZE);
+                addScore(1000);
+                playPowerUpSound();
             }
         }
     }
@@ -691,7 +702,7 @@ const level = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
