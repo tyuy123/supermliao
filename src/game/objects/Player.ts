@@ -40,6 +40,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
   private spaceKey: Phaser.Input.Keyboard.Key
   private xKey: Phaser.Input.Keyboard.Key
   private zKey: Phaser.Input.Keyboard.Key
+  
+  private isGrowing: boolean = false
+  private growAnimationTime: number = 0
+  private growAnimationDuration: number = 500
+  private originalHeight: number = 0
+  private targetHeight: number = 0
+  private originalY: number = 0
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, 'player')
@@ -73,6 +80,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
         this.setAlpha(1)
       } else {
         this.setAlpha(Math.floor(time / 100) % 2 === 0 ? 1 : 0)
+      }
+    }
+
+    if (this.isGrowing) {
+      this.growAnimationTime += delta
+      const progress = Math.min(this.growAnimationTime / this.growAnimationDuration, 1)
+      
+      const easeProgress = this.easeInOutCubic(progress)
+      const newHeight = this.originalHeight + (this.targetHeight - this.originalHeight) * easeProgress
+      const heightDelta = newHeight - this.originalHeight
+      
+      this.setDisplaySize(this.displayWidth, newHeight)
+      this.y = this.originalY - heightDelta
+      
+      if (progress >= 1) {
+        this.isGrowing = false
       }
     }
 
@@ -189,7 +212,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
     
     const rand = Math.random()
     if (rand < 0.6) {
-      const event = new CustomEvent('createCoin', { detail: { x: tileX + 4, y: tileY - TILE_SIZE } })
+      const event = new CustomEvent('createCoin', { detail: { x: tileX + 4, y: tileY } })
       window.dispatchEvent(event)
       const scoreEvent = new CustomEvent('addScore', { detail: 100 })
       window.dispatchEvent(scoreEvent)
@@ -197,20 +220,20 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
       window.dispatchEvent(coinEvent)
       audioManager.playCoinSound()
     } else if (rand < 0.8) {
-      const event = new CustomEvent('createMushroom', { detail: { x: tileX, y: tileY - TILE_SIZE } })
+      const event = new CustomEvent('createMushroom', { detail: { x: tileX, y: tileY } })
       window.dispatchEvent(event)
       const scoreEvent = new CustomEvent('addScore', { detail: 1000 })
       window.dispatchEvent(scoreEvent)
       audioManager.playPowerUpSound()
     } else {
       if (this.isBig) {
-        const event = new CustomEvent('createFlower', { detail: { x: tileX, y: tileY - TILE_SIZE } })
+        const event = new CustomEvent('createFlower', { detail: { x: tileX, y: tileY } })
         window.dispatchEvent(event)
         const scoreEvent = new CustomEvent('addScore', { detail: 1000 })
         window.dispatchEvent(scoreEvent)
         audioManager.playPowerUpSound()
       } else {
-        const event = new CustomEvent('createMushroom', { detail: { x: tileX, y: tileY - TILE_SIZE } })
+        const event = new CustomEvent('createMushroom', { detail: { x: tileX, y: tileY } })
         window.dispatchEvent(event)
         const scoreEvent = new CustomEvent('addScore', { detail: 1000 })
         window.dispatchEvent(scoreEvent)
@@ -220,11 +243,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements IPlayer {
   }
 
   grow() {
-    if (!this.isBig) {
+    if (!this.isBig && !this.isGrowing) {
       this.isBig = true
-      this.setDisplaySize(this.width, this.height * 1.5)
-      this.y -= 16
+      this.isGrowing = true
+      this.growAnimationTime = 0
+      this.originalHeight = this.displayHeight
+      this.targetHeight = this.originalHeight * 1.5
+      this.originalY = this.y
     }
+  }
+
+  private easeInOutCubic(t: number): number {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
   }
 
   getFlower() {
