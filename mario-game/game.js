@@ -111,8 +111,10 @@ class Player {
         this.onGround = false;
         this.facingRight = true;
         this.big = false;
+        this.canShoot = false;
         this.invincible = false;
         this.invincibleTime = 0;
+        this.shootCooldown = 0;
     }
 
     update() {
@@ -132,6 +134,15 @@ class Player {
             this.velY = JUMP_FORCE;
             this.onGround = false;
             playJumpSound();
+        }
+
+        if (this.shootCooldown > 0) {
+            this.shootCooldown--;
+        }
+        
+        if ((keys['KeyX'] || keys['KeyZ']) && this.shootCooldown <= 0) {
+            this.shoot();
+            this.shootCooldown = 15;
         }
 
         this.velY += GRAVITY;
@@ -217,12 +228,55 @@ class Player {
     hitBlock(tile) {
         if (tile.type === 'question') {
             level[tile.gridY][tile.gridX] = 0;
-            createCoin(tile.x, tile.y);
-            addScore(100);
-            addCoin();
-            playCoinSound();
+            
+            const rand = Math.random();
+            if (rand < 0.6) {
+                createCoin(tile.x + 4, tile.y - TILE_SIZE);
+                addScore(100);
+                addCoin();
+                playCoinSound();
+            } else if (rand < 0.8) {
+                createMushroom(tile.x, tile.y - TILE_SIZE);
+                addScore(1000);
+                playPowerUpSound();
+            } else {
+                if (this.big) {
+                    createFlower(tile.x, tile.y - TILE_SIZE);
+                    addScore(1000);
+                    playPowerUpSound();
+                } else {
+                    createMushroom(tile.x, tile.y - TILE_SIZE);
+                    addScore(1000);
+                    playPowerUpSound();
+                }
+            }
         } else if (tile.type === 'brick') {
-            playBumpSound();
+            if (this.big) {
+                level[tile.gridY][tile.gridX] = 0;
+                addScore(50);
+                playBumpSound();
+            } else {
+                playBumpSound();
+            }
+        }
+    }
+
+    grow() {
+        if (!this.big) {
+            this.big = true;
+            this.height = 48;
+            this.y -= 16;
+        }
+    }
+
+    getFlower() {
+        this.canShoot = true;
+    }
+
+    shoot() {
+        if (this.canShoot) {
+            const direction = this.facingRight ? 1 : -1;
+            fireballs.push(new Fireball(this.x + (this.facingRight ? this.width : 0), this.y + this.height / 2, direction));
         }
     }
 
@@ -231,9 +285,11 @@ class Player {
         
         if (this.big) {
             this.big = false;
+            this.canShoot = false;
             this.invincible = true;
             this.invincibleTime = 2000;
             this.height = 32;
+            this.y += 16;
         } else {
             gameOver();
         }
@@ -410,6 +466,168 @@ class Coin {
     }
 }
 
+class Mushroom {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.width = 28;
+        this.height = 28;
+        this.velX = 2;
+        this.velY = 0;
+        this.collected = false;
+    }
+
+    update() {
+        this.velY += GRAVITY;
+        if (this.velY > 15) this.velY = 15;
+        
+        this.x += this.velX;
+        this.y += this.velY;
+        
+        this.handleCollisions();
+    }
+
+    handleCollisions() {
+        const bottom = Math.floor((this.y + this.height) / TILE_SIZE);
+        const left = Math.floor(this.x / TILE_SIZE);
+        const right = Math.floor((this.x + this.width - 1) / TILE_SIZE);
+        const top = Math.floor(this.y / TILE_SIZE);
+        
+        for (let x = left; x <= right; x++) {
+            if (bottom >= 0 && bottom < level.length && x >= 0 && x < level[0].length) {
+                const tile = tilesMap[level[bottom][x]];
+                if (tile && tile.solid) {
+                    this.y = bottom * TILE_SIZE - this.height;
+                    this.velY = 0;
+                }
+            }
+        }
+        
+        for (let y = top; y <= bottom; y++) {
+            if (y >= 0 && y < level.length) {
+                const leftTile = tilesMap[level[y][left]];
+                const rightTile = tilesMap[level[y][right]];
+                
+                if (leftTile && leftTile.solid) {
+                    this.x = (left + 1) * TILE_SIZE;
+                    this.velX = -this.velX;
+                }
+                if (rightTile && rightTile.solid) {
+                    this.x = right * TILE_SIZE - this.width;
+                    this.velX = -this.velX;
+                }
+            }
+        }
+    }
+
+    draw() {
+        const x = this.x - camera.x;
+        const y = this.y;
+        
+        if (x < -this.width || x > canvas.width) return;
+        
+        ctx.fillStyle = '#FF0000';
+        ctx.beginPath();
+        ctx.arc(x + 14, y + 14, 14, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + 6, y + 6, 6, 6);
+        ctx.fillRect(x + 16, y + 6, 6, 6);
+        ctx.fillRect(x + 11, y + 16, 6, 6);
+    }
+}
+
+class Flower {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.width = 28;
+        this.height = 28;
+        this.collected = false;
+        this.animFrame = 0;
+    }
+
+    update() {
+        this.animFrame++;
+    }
+
+    draw() {
+        const x = this.x - camera.x;
+        const y = this.y;
+        
+        if (x < -this.width || x > canvas.width) return;
+        
+        ctx.fillStyle = '#00FF00';
+        ctx.fillRect(x + 10, y + 16, 8, 12);
+        
+        ctx.fillStyle = '#FF0000';
+        ctx.beginPath();
+        ctx.arc(x + 14, y + 10, 10, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + 10, y + 6, 8, 8);
+    }
+}
+
+class Fireball {
+    constructor(x, y, direction) {
+        this.x = x;
+        this.y = y;
+        this.width = 12;
+        this.height = 12;
+        this.velX = direction * 8;
+        this.velY = -4;
+        this.active = true;
+        this.animFrame = 0;
+    }
+
+    update() {
+        this.velY += GRAVITY * 0.5;
+        this.x += this.velX;
+        this.y += this.velY;
+        this.animFrame++;
+        
+        this.handleCollisions();
+        
+        if (this.x < 0 || this.x > level[0].length * TILE_SIZE || this.y > canvas.height) {
+            this.active = false;
+        }
+    }
+
+    handleCollisions() {
+        const gridX = Math.floor((this.x + this.width / 2) / TILE_SIZE);
+        const gridY = Math.floor((this.y + this.height / 2) / TILE_SIZE);
+        
+        if (gridY >= 0 && gridY < level.length && gridX >= 0 && gridX < level[0].length) {
+            const tile = tilesMap[level[gridY][gridX]];
+            if (tile && tile.solid) {
+                this.active = false;
+            }
+        }
+    }
+
+    draw() {
+        const x = this.x - camera.x;
+        const y = this.y;
+        
+        if (x < -this.width || x > canvas.width) return;
+        
+        const colors = ['#FF0000', '#FF6600', '#FFCC00'];
+        const colorIndex = Math.floor(this.animFrame / 5) % colors.length;
+        ctx.fillStyle = colors[colorIndex];
+        ctx.beginPath();
+        ctx.arc(x + 6, y + 6, 6, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#FFFF00';
+        ctx.beginPath();
+        ctx.arc(x + 6, y + 6, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
 class Flag {
     constructor(x, y) {
         this.x = x;
@@ -484,6 +702,7 @@ const level = [
 let player;
 let enemies = [];
 let collectibles = [];
+let fireballs = [];
 let flag;
 
 function initGame() {
@@ -502,6 +721,7 @@ function initGame() {
     enemies.push(new Enemy(4400, 448));
     
     collectibles = [];
+    fireballs = [];
     
     flag = new Flag(2900, 192);
     
@@ -516,6 +736,14 @@ function initGame() {
 
 function createCoin(x, y) {
     collectibles.push(new Coin(x, y));
+}
+
+function createMushroom(x, y) {
+    collectibles.push(new Mushroom(x, y));
+}
+
+function createFlower(x, y) {
+    collectibles.push(new Flower(x, y));
 }
 
 function addScore(points) {
@@ -560,9 +788,66 @@ function update(deltaTime) {
         }
     }
     
-    checkEnemyCollisions();
+    for (let i = fireballs.length - 1; i >= 0; i--) {
+        fireballs[i].update();
+        if (!fireballs[i].active) {
+            fireballs.splice(i, 1);
+        }
+    }
     
+    checkCollectibleCollisions();
+    checkEnemyCollisions();
+    checkFireballCollisions();
     checkFlagCollision();
+}
+
+function checkCollectibleCollisions() {
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        
+        if (player.x < item.x + item.width &&
+            player.x + player.width > item.x &&
+            player.y < item.y + item.height &&
+            player.y + player.height > item.y) {
+            
+            if (item instanceof Coin) {
+                addScore(100);
+                addCoin();
+                playCoinSound();
+                collectibles.splice(i, 1);
+            } else if (item instanceof Mushroom) {
+                player.grow();
+                addScore(1000);
+                playPowerUpSound();
+                collectibles.splice(i, 1);
+            } else if (item instanceof Flower) {
+                player.getFlower();
+                addScore(1000);
+                playPowerUpSound();
+                collectibles.splice(i, 1);
+            }
+        }
+    }
+}
+
+function checkFireballCollisions() {
+    for (let i = fireballs.length - 1; i >= 0; i--) {
+        const fireball = fireballs[i];
+        
+        for (const enemy of enemies) {
+            if (enemy.dead) continue;
+            
+            if (fireball.x < enemy.x + enemy.width &&
+                fireball.x + fireball.width > enemy.x &&
+                fireball.y < enemy.y + enemy.height &&
+                fireball.y + fireball.height > enemy.y) {
+                
+                enemy.die();
+                fireball.active = false;
+                break;
+            }
+        }
+    }
 }
 
 function checkEnemyCollisions() {
@@ -618,6 +903,10 @@ function draw() {
     
     for (const enemy of enemies) {
         enemy.draw();
+    }
+    
+    for (const fireball of fireballs) {
+        fireball.draw();
     }
     
     if (player) {
